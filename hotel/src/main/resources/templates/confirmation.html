@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmation - [[${hotel.nom}]]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .nav-primary { background-color: var(--primary-color); }
+        .btn-primary { background-color: var(--primary-color); }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .text-primary { color: var(--primary-color); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+<nav class="nav-primary shadow-md" th:style="'--primary-color: ' + ${primaryColor == 'blue' ? '#2563eb' : primaryColor == 'purple' ? '#9333ea' : primaryColor == 'indigo' ? '#4f46e5' : primaryColor == 'red' ? '#dc2626' : primaryColor == 'green' ? '#16a34a' : primaryColor == 'teal' ? '#0d9488' : '#2563eb'} + '; --primary-hover: ' + ${primaryColor == 'blue' ? '#1d4ed8' : primaryColor == 'purple' ? '#7e22ce' : primaryColor == 'indigo' ? '#4338ca' : primaryColor == 'red' ? '#b91c1c' : primaryColor == 'green' ? '#15803d' : primaryColor == 'teal' ? '#0f766e' : '#1d4ed8'}">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex items-center">
+                <span class="font-bold text-xl text-white" th:text="${hotel.nom}">Hôtel</span>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="max-w-2xl mx-auto mt-10 p-6 bg-white rounded-lg shadow-lg">
+    <div class="text-center mb-6">
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+            <svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-800 mb-2">Réservation confirmée !</h1>
+        <p class="text-gray-600">Votre réservation a été effectuée avec succès.</p>
+    </div>
+
+    <div class="mb-6 p-4 bg-gray-50 rounded-md">
+        <p class="text-sm text-gray-600"><strong>Numéro de réservation :</strong></p>
+        <p class="text-lg font-bold text-primary" 
+           th:style="'color: ' + ${primaryColor == 'blue' ? '#2563eb' : primaryColor == 'purple' ? '#9333ea' : primaryColor == 'indigo' ? '#4f46e5' : primaryColor == 'red' ? '#dc2626' : primaryColor == 'green' ? '#16a34a' : primaryColor == 'teal' ? '#0d9488' : '#2563eb'}"
+           th:text="${reservationId}"></p>
+    </div>
+
+    <div class="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-md">
+        <p class="text-sm text-blue-700">
+            <strong>Important :</strong> Veuillez conserver ce numéro de réservation. 
+            Vous recevrez un email de confirmation sous peu.
+        </p>
+    </div>
+
+    <div class="text-center">
+        <a th:href="@{/}" class="btn-primary inline-block text-white py-2 px-6 rounded-md font-semibold transition">
+            Retour à l'accueil
+        </a>
+    </div>
+</div>
+</body>
+</html>

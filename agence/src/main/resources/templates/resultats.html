@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Résultats de recherche - [[${agenceNom}]]</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; max-width: 1200px; }
+        .header { background: #4CAF50; color: white; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .search-info { background: #e8f5e9; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .offre { background: #f5f5f5; padding: 20px; margin: 15px 0; border-radius: 5px; border-left: 4px solid #4CAF50; }
+        .offre h3 { margin-top: 0; color: #2e7d32; }
+        .offre-details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+        .prix { font-size: 1.5em; font-weight: bold; color: #4CAF50; text-align: right; }
+        .btn-reserver { background: #2196F3; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-reserver:hover { background: #1976D2; }
+        .no-results { text-align: center; padding: 40px; color: #666; }
+        .back-link { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Résultats de recherche - [[${agenceNom}]]</h1>
+    </div>
+    
+    <div class="search-info">
+        <strong>Critères de recherche :</strong><br>
+        <span th:if="${ville}">Ville: <strong>[[${ville}]]</strong> | </span>
+        Date d'arrivée: <strong>[[${dateDebut}]]</strong> | 
+        Date de départ: <strong>[[${dateFin}]]</strong> | 
+        Personnes: <strong>[[${nbrPersonnes}]]</strong>
+        <span th:if="${prixMin}"> | Prix min: <strong>[[${prixMin}]]€</strong></span>
+        <span th:if="${prixMax}"> | Prix max: <strong>[[${prixMax}]]€</strong></span>
+        <span th:if="${etoile}"> | Étoiles min: <strong>[[${etoile}]]</strong></span>
+    </div>
+    
+    <div th:if="${offres != null && !offres.isEmpty()}">
+        <h2 th:text="${#lists.size(offres)} + ' offre(s) trouvée(s)'"></h2>
+        
+        <div th:each="offreEnrichie : ${offres}" class="offre">
+            <h3>[[${offreEnrichie.nomHotel}]]</h3>
+            <div style="color: #666; margin-bottom: 10px;">
+                <span th:if="${offreEnrichie.etoileHotel != null}">
+                    <span th:each="i : ${#numbers.sequence(1, offreEnrichie.etoileHotel)}">⭐</span>
+                </span>
+                <span th:if="${offreEnrichie.adresseHotel != null}"> | [[${offreEnrichie.adresseHotel}]]</span>
+                <span th:if="${offreEnrichie.villeHotel != null}">, [[${offreEnrichie.villeHotel}]]</span>
+            </div>
+            <div class="offre-details">
+                <div>
+                    <strong>Chambre:</strong> [[${offreEnrichie.offre.numero}]]<br>
+                    <strong>ID Chambre:</strong> [[${offreEnrichie.offre.idChambre}]]<br>
+                    <strong>Nombre de lits:</strong> [[${offreEnrichie.offre.nombreLitsProposes}]]<br>
+                    <strong>Superficie:</strong> [[${offreEnrichie.offre.superficie}]] m²<br>
+                    <strong>Terrasse:</strong> <span th:text="${offreEnrichie.offre.terrasse} ? 'Oui' : 'Non'"></span><br>
+                    <strong>Prix de base:</strong> [[${offreEnrichie.offre.prixBase}]]€<br>
+                    <span th:if="${offreEnrichie.offre.pourcentageReduction > 0}">
+                        <strong>Réduction:</strong> [[${offreEnrichie.offre.pourcentageReduction}]]%<br>
+                    </span>
+                </div>
+                <div class="prix">
+                    [[${offreEnrichie.offre.prixFinal}]]€
+                </div>
+            </div>
+            <div th:if="${offreEnrichie.offre.imageUrl}" style="margin-top: 10px;">
+                <img th:src="${offreEnrichie.offre.imageUrl}" alt="Image de la chambre" style="max-width: 300px; border-radius: 5px;">
+            </div>
+            <div style="margin-top: 15px;">
+                <a th:href="@{/reserver(chambreId=${offreEnrichie.offre.idChambre}, dateDebut=${dateDebut}, dateFin=${dateFin}, nbrPersonnes=${nbrPersonnes}, prix=${offreEnrichie.offre.prixFinal})}" class="btn-reserver">Réserver cette chambre</a>
+            </div>
+        </div>
+    </div>
+    
+    <div th:if="${offres == null || offres.isEmpty()}" class="no-results">
+        <h2>Aucune offre trouvée</h2>
+        <p>Essayez de modifier vos critères de recherche.</p>
+    </div>
+    
+    <div class="back-link">
+        <a href="/recherche">Nouvelle recherche</a> | 
+        <a href="/">Retour à l'accueil</a>
+    </div>
+</body>
+</html>
+

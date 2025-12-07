@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Agence de Voyage - [[${agenceNom}]]</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .header { background: #4CAF50; color: white; padding: 20px; border-radius: 5px; }
+        .menu { margin: 20px 0; }
+        .menu a { display: inline-block; margin: 10px; padding: 10px 20px; 
+                  background: #2196F3; color: white; text-decoration: none; border-radius: 5px; }
+        .menu a:hover { background: #1976D2; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Agence de Voyage - [[${agenceNom}]]</h1>
+    </div>
+    <div class="menu">
+        <a th:href="@{/recherche}">Rechercher des hôtels</a>
+        <a th:href="@{/mes-reservations}">Mes réservations</a>
+        <a href="/api/agence/recherche?dateDebut=2025-12-10&dateFin=2025-12-15&nbrPersonnes=2" target="_blank">API REST - Recherche (exemple)</a>
+    </div>
+</body>
+</html>
+

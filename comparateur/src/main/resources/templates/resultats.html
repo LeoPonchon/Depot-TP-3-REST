@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultats de la Recherche - Comparateur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+<nav class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex items-center">
+                <a th:href="@{/}" class="font-bold text-xl text-orange-600">Comparateur d'Hôtels</a>
+            </div>
+            <div class="flex items-center">
+                <a th:href="@{/}" class="text-sm font-medium text-gray-500 hover:text-gray-700">Nouvelle recherche</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="max-w-7xl mx-auto mt-10 p-4">
+    <h2 class="text-2xl font-bold text-gray-800 mb-4" th:text="${#lists.isEmpty(offres) ? 'Aucune offre trouvée' : offres.size() + ' offre(s) trouvée(s) sur toutes les agences'}"></h2>
+
+    <div th:if="${offres.isEmpty()}" class="bg-white p-8 rounded-lg shadow-lg text-center">
+        <p class="text-gray-600 text-lg">Aucune offre ne correspond à vos critères de recherche.</p>
+        <a th:href="@{/}" class="mt-4 inline-block bg-orange-600 text-white py-2 px-6 rounded-md font-semibold hover:bg-orange-700">
+            Nouvelle recherche
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div th:each="offre : ${offres}" class="bg-white rounded-lg shadow-lg overflow-hidden flex flex-col hover:shadow-xl transition-shadow">
+            <img th:src="${offre.imageUrl}" onerror="this.src='https://placehold.co/600x400/e2e8f0/94a3b8?text=Image+Indisponible';" alt="Image Hôtel" class="w-full h-48 object-cover"/>
+            <div class="p-6 flex flex-col flex-grow">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="text-xl font-semibold text-gray-900" th:text="${offre.nomHotel}">Nom Hôtel</h3>
+                    <span class="text-yellow-500 text-lg" th:text="${'⭐'.repeat(offre.etoile)}">⭐⭐⭐⭐</span>
+                </div>
+                <div class="mb-3">
+                    <span class="inline-block bg-orange-100 text-orange-800 text-xs font-semibold px-2 py-1 rounded" th:text="${offre.nomAgence}">Agence</span>
+                </div>
+                <p class="text-sm text-gray-500 mb-1" th:text="${offre.pays} + ', ' + ${offre.ville}"></p>
+                <p class="text-sm text-gray-500 mb-2" th:text="${offre.adresse}"></p>
+                <p class="text-xs text-gray-400 mb-4" th:text="'GPS: ' + ${offre.coordonneesGps}"></p>
+                <p class="text-2xl font-bold text-orange-600 mb-2" th:text="${#numbers.formatDecimal(offre.prix, 1, 'COMMA', 2, 'POINT')} + ' €'">99.99 €</p>
+                <div class="mt-4 mb-2 pt-4 border-t border-gray-200 text-sm text-gray-600 flex-grow">
+                    <p><strong>Lits :</strong> <span th:text="${offre.nombreLits}"></span></p>
+                </div>
+                <div class="mt-4">
+                    <a th:href="@{/reserver(agence=${offre.nomAgence}, hotel=${offre.nomHotel}, prix=${offre.prix})}" 
+                       class="block text-center w-full bg-green-500 text-white py-2 px-4 rounded-md font-semibold hover:bg-green-600 transition">
+                        Réserver via <span th:text="${offre.nomAgence}">Agence</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+

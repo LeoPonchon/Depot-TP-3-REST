@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Réservations - [[${agenceNom}]]</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; max-width: 1200px; }
+        .header { background: #4CAF50; color: white; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .search-form { background: #f5f5f5; padding: 20px; border-radius: 5px; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        input[type="text"] { width: 100%; max-width: 300px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; max-width: 600px; }
+        .btn-search { background: #2196F3; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        .btn-search:hover { background: #1976D2; }
+        .error { background: #ffebee; color: #c62828; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .reservation-card { background: #f5f5f5; padding: 20px; margin: 15px 0; border-radius: 5px; border-left: 4px solid #4CAF50; }
+        .reservation-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .reservation-id { font-size: 1.2em; font-weight: bold; color: #4CAF50; }
+        .reservation-details { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0; }
+        .detail-item { margin: 5px 0; }
+        .detail-label { font-weight: bold; color: #666; }
+        .prix-final { font-size: 1.5em; font-weight: bold; color: #4CAF50; text-align: right; }
+        .back-link { margin-top: 20px; }
+        .back-link a { color: #2196F3; text-decoration: none; margin-right: 15px; }
+        .back-link a:hover { text-decoration: underline; }
+        .no-results { text-align: center; padding: 40px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Mes Réservations - [[${agenceNom}]]</h1>
+    </div>
+    
+    <div class="search-form">
+        <h2>Rechercher mes réservations</h2>
+        <form th:action="@{/mes-reservations}" method="post">
+            <div class="form-group">
+                <label for="reservationId">Numéro de réservation</label>
+                <input type="text" id="reservationId" name="reservationId" 
+                       placeholder="Ex: abc-123-def-456" th:value="${reservationId}">
+            </div>
+            
+            <div style="margin: 20px 0; text-align: center; color: #666;">
+                <strong>OU</strong>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nom">Nom</label>
+                    <input type="text" id="nom" name="nom" placeholder="Votre nom" th:value="${nom}">
+                </div>
+                <div class="form-group">
+                    <label for="prenom">Prénom</label>
+                    <input type="text" id="prenom" name="prenom" placeholder="Votre prénom" th:value="${prenom}">
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn-search">Rechercher</button>
+            </div>
+        </form>
+    </div>
+    
+    <div th:if="${errorMessage}" class="error">
+        <p th:text="${errorMessage}"></p>
+    </div>
+    
+    <div th:if="${reservations != null && !reservations.isEmpty()}">
+        <h2 th:text="${#lists.size(reservations)} + ' réservation(s) trouvée(s)'"></h2>
+        
+        <div th:each="reservation : ${reservations}" class="reservation-card">
+            <div class="reservation-header">
+                <div>
+                    <div class="reservation-id">Réservation #[[${reservation.id}]]</div>
+                    <div style="color: #666; font-size: 0.9em; margin-top: 5px;">
+                        [[${reservation.hotel.nom}]]
+                        <span th:if="${reservation.hotel.etoile != null}">
+                            - <span th:each="i : ${#numbers.sequence(1, reservation.hotel.etoile)}">⭐</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="prix-final">[[${#numbers.formatDecimal(reservation.prixFinal, 1, 'COMMA', 2, 'POINT')}]]€</div>
+            </div>
+            
+            <div class="reservation-details">
+                <div>
+                    <div class="detail-item">
+                        <span class="detail-label">Hôtel :</span> [[${reservation.hotel.nom}]]
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Adresse :</span> [[${reservation.hotel.adresse}]], [[${reservation.hotel.ville}]]
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Chambre :</span> [[${reservation.numeroChambre}]]
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Nombre de personnes :</span> [[${reservation.nbrPersonnes}]]
+                    </div>
+                </div>
+                <div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date d'arrivée :</span> [[${#temporals.format(reservation.dateDebut, 'dd/MM/yyyy')}]]
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Date de départ :</span> [[${#temporals.format(reservation.dateFin, 'dd/MM/yyyy')}]]
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Prix de base :</span> [[${#numbers.formatDecimal(reservation.prixBase, 1, 'COMMA', 2, 'POINT')}]]€
+                    </div>
+                    <div th:if="${reservation.pourcentageReduction > 0}" class="detail-item">
+                        <span class="detail-label">Réduction :</span> 
+                        <span style="color: green;">-[[${#numbers.formatDecimal(reservation.pourcentageReduction, 1, 'COMMA', 2, 'POINT')}]]%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd; color: #666; font-size: 0.9em;">
+                <strong>Client :</strong> [[${reservation.client.prenom}]] [[${reservation.client.nom}]] - [[${reservation.client.numeroTelephone}]]
+            </div>
+        </div>
+    </div>
+    
+    <div th:if="${reservations != null && reservations.isEmpty()}" class="no-results">
+        <h2>Aucune réservation trouvée</h2>
+        <p>Vérifiez vos critères de recherche.</p>
+    </div>
+    
+    <div class="back-link">
+        <a href="/">Retour à l'accueil</a>
+        <a href="/recherche">Nouvelle recherche</a>
+    </div>
+</body>
+</html>
+
+

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Recherche d'Hôtels - [[${agenceNom}]]</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; max-width: 800px; }
+        .header { background: #4CAF50; color: white; padding: 20px; border-radius: 5px; }
+        form { background: #f5f5f5; padding: 20px; border-radius: 5px; margin: 20px 0; }
+        input, select { width: 100%; padding: 8px; margin: 5px 0; }
+        button { background: #4CAF50; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #45a049; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Recherche d'Hôtels - [[${agenceNom}]]</h1>
+    </div>
+    <div th:if="${errorMessage}" style="background: #ffebee; color: #c62828; padding: 15px; border-radius: 5px; margin: 20px 0;">
+        <strong>Erreur :</strong> [[${errorMessage}]]
+    </div>
+    <form method="post" action="/recherche">
+        <label>Ville:</label>
+        <input type="text" name="ville" required>
+        
+        <label>Date d'arrivée:</label>
+        <input type="date" name="dateDebut" required>
+        
+        <label>Date de départ:</label>
+        <input type="date" name="dateFin" required>
+        
+        <label>Nombre de personnes:</label>
+        <input type="number" name="nbrPersonnes" min="1" required>
+        
+        <label>Prix minimum (€):</label>
+        <input type="number" name="prixMin" min="0" step="0.01">
+        
+        <label>Prix maximum (€):</label>
+        <input type="number" name="prixMax" min="0" step="0.01">
+        
+        <label>Nombre minimum d'étoiles:</label>
+        <select name="etoile">
+            <option value="">Tous</option>
+            <option value="1">1 étoile</option>
+            <option value="2">2 étoiles</option>
+            <option value="3">3 étoiles</option>
+            <option value="4" selected>4 étoiles</option>
+            <option value="5">5 étoiles</option>
+        </select>
+        
+        <button type="submit">Rechercher</button>
+    </form>
+    <p><a href="/">Retour à l'accueil</a></p>
+</body>
+</html>
+
